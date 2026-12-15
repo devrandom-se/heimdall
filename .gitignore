@@ -51,6 +51,7 @@ jwt-certs/
 # Local configuration overrides
 application-local.properties
 .env.docker
+.env.e2e
 
 # Claude Code
 .claude/

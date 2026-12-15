@@ -94,7 +94,7 @@ Alla poster har prefixet **`HE2E`**: i Account.Name, Contact.LastName, Opportuni
 
 ## Arbetsgång
 
-1. **Förbered orgarna:** kör `sf-metadata/deploy.sh` mot båda. Be Johan hämta Consumer Key och Secret och lägga dem i en lokal `.env.e2e`. Den ska vara gitignorerad, så kontrollera `.gitignore` och lägg till den vid behov. Kör `./e2e/salesforce/seed.sh heimdall-source`.
+1. **Förbered orgarna:** kör `sf-metadata/deploy.sh` mot båda. Be Johan hämta Consumer Key och Secret och lägga dem i en lokal `.env.e2e`, som redan står i `.gitignore`. Kör `./e2e/salesforce/seed.sh heimdall-source`.
 2. **Kör lokalt:** starta Postgres och LocalStack i Docker och skapa bucketen.
    1. Bygg med `mvn -B package -DskipTests` och kör backupjobbet. Förvänta avslutskod 0.
    2. Kör `limit-config.apex`, och sedan backupen en gång till om objektlistan ändrades.
