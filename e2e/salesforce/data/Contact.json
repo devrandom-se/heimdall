@@ -1,0 +1,59 @@
+{
+  "records": [
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConAsa"
+      },
+      "FirstName": "Åsa",
+      "LastName": "HE2E Öberg",
+      "Email": "asa.oberg@example.com",
+      "Phone": "+46 70 111 22 33",
+      "Birthdate": "1984-02-29",
+      "AccountId": "@AccNordic",
+      "Title": "Inköpschef"
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConErik"
+      },
+      "FirstName": "Erik",
+      "LastName": "HE2E Lund",
+      "Email": "erik.lund@example.com",
+      "AccountId": "@AccNordic",
+      "Title": "CFO"
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConQuote"
+      },
+      "FirstName": "Jane",
+      "LastName": "HE2E O'Brien, Jr.",
+      "Email": "jane.obrien@example.com",
+      "AccountId": "@AccQuotes",
+      "Description": "Name with apostrophe and comma"
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConOrphan"
+      },
+      "FirstName": "No",
+      "LastName": "HE2E Account",
+      "Email": "no.account@example.com"
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConDelete"
+      },
+      "FirstName": "Delete",
+      "LastName": "HE2E Me",
+      "Email": "delete.me@example.com",
+      "AccountId": "@AccUnicode",
+      "Description": "mutate.apex deletes this contact"
+    }
+  ]
+}

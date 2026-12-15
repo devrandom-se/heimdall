@@ -1,0 +1,37 @@
+{
+  "records": [
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppWon"
+      },
+      "Name": "HE2E Winter gear 2026",
+      "StageName": "Closed Won",
+      "CloseDate": "2026-11-30",
+      "Amount": 450000,
+      "AccountId": "@AccNordic"
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppOpen"
+      },
+      "Name": "HE2E Platform pilot",
+      "StageName": "Prospecting",
+      "CloseDate": "2027-03-31",
+      "Amount": 75000.25,
+      "Probability": 10,
+      "AccountId": "@AccQuotes"
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppNoAmount"
+      },
+      "Name": "HE2E No amount yet",
+      "StageName": "Qualification",
+      "CloseDate": "2027-06-30",
+      "AccountId": "@AccUnicode"
+    }
+  ]
+}

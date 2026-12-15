@@ -1,0 +1,41 @@
+{
+  "records": [
+    {
+      "attributes": {
+        "type": "Case",
+        "referenceId": "CaseOpen"
+      },
+      "Subject": "HE2E Zipper broken on jacket",
+      "Status": "New",
+      "Priority": "High",
+      "Origin": "Email",
+      "AccountId": "@AccNordic",
+      "ContactId": "@ConAsa",
+      "Description": "Kunden skriver: \"Dragkedjan gick sönder efter två veckor.\""
+    },
+    {
+      "attributes": {
+        "type": "Case",
+        "referenceId": "CaseClosed"
+      },
+      "Subject": "HE2E Invoice question",
+      "Status": "Closed",
+      "Priority": "Low",
+      "Origin": "Phone",
+      "AccountId": "@AccQuotes",
+      "ContactId": "@ConQuote"
+    },
+    {
+      "attributes": {
+        "type": "Case",
+        "referenceId": "CaseDelete"
+      },
+      "Subject": "HE2E Duplicate case",
+      "Status": "New",
+      "Priority": "Medium",
+      "Origin": "Web",
+      "AccountId": "@AccUnicode",
+      "Description": "mutate.apex deletes this case"
+    }
+  ]
+}

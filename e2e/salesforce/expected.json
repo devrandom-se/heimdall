@@ -1,0 +1,31 @@
+{
+  "marker": "Every seeded record carries the prefix 'HE2E' (Account.Name, Contact.LastName, Opportunity.Name, Case.Subject, ContentVersion.Title).",
+  "afterSeed": {
+    "Account": 5,
+    "Contact": 5,
+    "Opportunity": 3,
+    "Case": 3,
+    "ContentVersion": 2
+  },
+  "afterMutate": {
+    "live": { "Account": 5, "Contact": 4, "Opportunity": 3, "Case": 2, "ContentVersion": 3 },
+    "deleted": [
+      { "object": "Contact", "match": "LastName = 'HE2E Me'" },
+      { "object": "Case", "match": "Subject = 'HE2E Duplicate case'" }
+    ],
+    "changed": [
+      { "object": "Account", "match": "Name = 'HE2E Nordic Outdoor AB'",
+        "fields": { "AnnualRevenue": 13750000, "Description": "Uppdaterad av mutate.apex: ny avtalsperiod 2027." } },
+      { "object": "Contact", "match": "LastName = 'HE2E Lund'",
+        "fields": { "Email": null, "Title": "CEO" } },
+      { "object": "Opportunity", "match": "Name = 'HE2E Platform pilot'",
+        "fields": { "StageName": "Negotiation/Review", "Amount": 82000 } }
+    ],
+    "newFileVersion": { "title": "HE2E note", "versions": 2 }
+  },
+  "restore": {
+    "record": "Contact LastName = 'HE2E Öberg' (Åsa), backed up from the source org",
+    "into": "the restore org",
+    "expect": "a new Contact with the same FirstName, LastName, Email, Phone, Birthdate and Title. AccountId points to an Account that doesn't exist in the restore org, so Heimdall should skip that field and report it."
+  }
+}

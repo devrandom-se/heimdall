@@ -1,0 +1,61 @@
+{
+  "records": [
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccNordic"
+      },
+      "Name": "HE2E Nordic Outdoor AB",
+      "Type": "Customer - Direct",
+      "Industry": "Retail",
+      "AnnualRevenue": 12500000,
+      "NumberOfEmployees": 85,
+      "Phone": "+46 8 123 45 67",
+      "Website": "https://nordic-outdoor.example.com",
+      "BillingCity": "Göteborg",
+      "BillingCountry": "Sweden",
+      "Description": "Åsa Öberg är kontaktperson. Använder ÅÄÖ, é och ü."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccQuotes"
+      },
+      "Name": "HE2E \"Quoted\", Comma & Co",
+      "Type": "Prospect",
+      "Industry": "Technology",
+      "AnnualRevenue": 980000.5,
+      "NumberOfEmployees": 12,
+      "BillingCity": "Oslo",
+      "BillingCountry": "Norway",
+      "Description": "Line one, with a comma\nLine two with \"double quotes\"\nLine three: tab\there"
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccSparse"
+      },
+      "Name": "HE2E Sparse Fields Ltd"
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccUnicode"
+      },
+      "Name": "HE2E Unicode 東京 Ünïcödé 🚀",
+      "Industry": "Media",
+      "BillingCity": "München",
+      "BillingCountry": "Germany",
+      "Description": "Emoji 🚀🎉, CJK 東京, Greek Ωμέγα, math ≤ ≥ ≠"
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccLong"
+      },
+      "Name": "HE2E Long Description Inc",
+      "Industry": "Consulting",
+      "Description": "Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block. Long text block."
+    }
+  ]
+}
