@@ -11,18 +11,25 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.CreateBucketRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
 import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -63,6 +70,15 @@ class S3ServiceIntegrationTest {
         restoreProperty("aws.secretAccessKey", prevSecretKey);
     }
 
+    /**
+     * Endpoint as a hostname, like a real MinIO/GCS URL. With an IP address the SDK falls back
+     * to path-style addressing on its own, so the test would not notice if S3Service stopped
+     * forcing it; with a hostname, virtual-hosted style would target "test-bucket.localhost".
+     */
+    private static String hostnameEndpoint() {
+        return "http://localhost:" + localstack.getMappedPort(4566);
+    }
+
     private static void restoreProperty(String key, String previousValue) {
         if (previousValue != null) {
             System.setProperty(key, previousValue);
@@ -90,7 +106,7 @@ class S3ServiceIntegrationTest {
 
         // Endpoint comes through Heimdall's own aws.s3.endpoint setting (AWS_S3_ENDPOINT);
         // credentials come from system properties via the default provider chain
-        S3Service s3Service = new S3Service(BUCKET_NAME, REGION, ORG_ID, localstack.getEndpoint().toString());
+        S3Service s3Service = new S3Service(BUCKET_NAME, REGION, ORG_ID, hostnameEndpoint());
 
         // Act: upload CSV via S3Service
         String s3Key = s3Service.uploadCsvToS3(csvFile, "Account", false);
@@ -111,6 +127,31 @@ class S3ServiceIntegrationTest {
                         .collect(Collectors.joining("\n", "", "\n"));
             }
             assertEquals(csvContent, fetchedContent);
+        } finally {
+            s3Service.close();
+        }
+    }
+
+    @Test
+    void generatePresignedDownloadUrl_usesCustomEndpointWithPathStyle() throws Exception {
+        S3Service s3Service = new S3Service(BUCKET_NAME, REGION, ORG_ID, hostnameEndpoint());
+        try {
+            String checksum = "abc123";
+            String key = s3Service.buildContentVersionS3KeyByChecksum(checksum, "txt");
+            try (S3Client rawClient = createRawClient()) {
+                rawClient.putObject(PutObjectRequest.builder().bucket(BUCKET_NAME).key(key).build(),
+                        RequestBody.fromString("presigned content", StandardCharsets.UTF_8));
+            }
+
+            String url = s3Service.generatePresignedDownloadUrl(checksum, "txt", Duration.ofMinutes(5));
+
+            assertNotNull(url);
+            assertTrue(url.startsWith(hostnameEndpoint() + "/" + BUCKET_NAME + "/"),
+                    "Expected path-style URL on the custom endpoint, got: " + url);
+            HttpResponse<String> response = HttpClient.newHttpClient().send(
+                    HttpRequest.newBuilder(URI.create(url)).build(), HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, response.statusCode(), response.body());
+            assertEquals("presigned content", response.body());
         } finally {
             s3Service.close();
         }
