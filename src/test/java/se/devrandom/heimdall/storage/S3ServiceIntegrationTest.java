@@ -148,10 +148,12 @@ class S3ServiceIntegrationTest {
             assertNotNull(url);
             assertTrue(url.startsWith(hostnameEndpoint() + "/" + BUCKET_NAME + "/"),
                     "Expected path-style URL on the custom endpoint, got: " + url);
-            HttpResponse<String> response = HttpClient.newHttpClient().send(
-                    HttpRequest.newBuilder(URI.create(url)).build(), HttpResponse.BodyHandlers.ofString());
-            assertEquals(200, response.statusCode(), response.body());
-            assertEquals("presigned content", response.body());
+            try (HttpClient httpClient = HttpClient.newHttpClient()) {
+                HttpResponse<String> response = httpClient.send(
+                        HttpRequest.newBuilder(URI.create(url)).build(), HttpResponse.BodyHandlers.ofString());
+                assertEquals(200, response.statusCode(), response.body());
+                assertEquals("presigned content", response.body());
+            }
         } finally {
             s3Service.close();
         }

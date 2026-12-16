@@ -257,7 +257,7 @@ SALESFORCE_JWT_KEY_FILE=/path/to/private.key
 |----------|---------|-------------|
 | `SALESFORCE_API_VERSION` | `v61.0` | Salesforce API version |
 | `AWS_S3_REGION` | `eu-north-1` | AWS region |
-| `AWS_S3_ENDPOINT` | _(AWS default)_ | Custom S3 endpoint URL for S3-compatible storage (MinIO, GCS, etc.); enables path-style addressing |
+| `AWS_S3_ENDPOINT` | _(AWS default)_ | Custom S3 endpoint for S3-compatible storage (MinIO, GCS, etc.), as a full URL including `http://` or `https://`; enables path-style addressing |
 | `POSTGRES_URL` | `jdbc:postgresql://localhost:5432/heimdall` | JDBC URL |
 | `POSTGRES_USERNAME` | `heimdall` | DB username |
 | `HEIMDALL_SKIP_FILES_BELOW_KB` | `0` | Skip small ContentVersion files |
