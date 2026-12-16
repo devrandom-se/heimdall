@@ -4,9 +4,11 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.testcontainers.containers.MinIOContainer;
+import org.testcontainers.containers.localstack.LocalStackContainer;
+import org.testcontainers.containers.localstack.LocalStackContainer.Service;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
@@ -18,7 +20,6 @@ import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -33,9 +34,11 @@ class S3ServiceIntegrationTest {
     private static final String ORG_ID = "00D000000000001";
     private static final String REGION = "us-east-1";
 
+    // LocalStack emulates S3 locally. MinIO no longer publishes pullable images.
     @Container
-    private static final MinIOContainer minio = new MinIOContainer("minio/minio:RELEASE.2023-09-04T19-57-37Z")
-            .withEnv("MINIO_DOMAIN", "localhost");
+    private static final LocalStackContainer localstack = new LocalStackContainer(
+            DockerImageName.parse("localstack/localstack:4.14"))
+            .withServices(Service.S3);
 
     private static String prevAccessKey;
     private static String prevSecretKey;
@@ -47,12 +50,12 @@ class S3ServiceIntegrationTest {
         prevSecretKey = System.getProperty("aws.secretAccessKey");
         prevEndpoint = System.getProperty("aws.endpointUrl");
 
-        System.setProperty("aws.accessKeyId", minio.getUserName());
-        System.setProperty("aws.secretAccessKey", minio.getPassword());
-        System.setProperty("aws.endpointUrl", minio.getS3URL());
+        System.setProperty("aws.accessKeyId", localstack.getAccessKey());
+        System.setProperty("aws.secretAccessKey", localstack.getSecretKey());
+        System.setProperty("aws.endpointUrl", localstack.getEndpoint().toString());
 
-        // Create test bucket via raw S3Client pointed at MinIO
-        try (S3Client s3Client = createRawMinioClient()) {
+        // Create test bucket via raw S3Client pointed at LocalStack
+        try (S3Client s3Client = createRawClient()) {
             s3Client.createBucket(CreateBucketRequest.builder().bucket(BUCKET_NAME).build());
         }
     }
@@ -72,24 +75,24 @@ class S3ServiceIntegrationTest {
         }
     }
 
-    private static S3Client createRawMinioClient() {
+    private static S3Client createRawClient() {
         return S3Client.builder()
-                .endpointOverride(URI.create(minio.getS3URL()))
+                .endpointOverride(localstack.getEndpoint())
                 .region(Region.of(REGION))
                 .credentialsProvider(StaticCredentialsProvider.create(
-                        AwsBasicCredentials.create(minio.getUserName(), minio.getPassword())))
+                        AwsBasicCredentials.create(localstack.getAccessKey(), localstack.getSecretKey())))
                 .forcePathStyle(true)
                 .build();
     }
 
     @Test
-    void uploadCsvToS3_writesToMinioWhenEndpointOverridden(@TempDir Path tempDir) throws Exception {
+    void uploadCsvToS3_writesToCustomEndpointWhenOverridden(@TempDir Path tempDir) throws Exception {
         // Arrange: prepare a CSV file
         Path csvFile = tempDir.resolve("Account.csv");
         String csvContent = "Id,Name,IsDeleted\n001000000000001,Acme Corp,false\n";
         Files.writeString(csvFile, csvContent, StandardCharsets.UTF_8);
 
-        // Instantiate S3Service (configured via system properties for MinIO endpoint and credentials)
+        // Instantiate S3Service (configured via system properties for endpoint and credentials)
         S3Service s3Service = new S3Service(BUCKET_NAME, REGION, ORG_ID);
 
         // Act: upload CSV via S3Service
@@ -97,8 +100,8 @@ class S3ServiceIntegrationTest {
         assertNotNull(s3Key);
         assertTrue(s3Key.contains("Account"));
 
-        // Assert: independently verify the object exists and matches in MinIO
-        try (S3Client rawClient = createRawMinioClient()) {
+        // Assert: independently verify the object exists and matches in the store
+        try (S3Client rawClient = createRawClient()) {
             HeadObjectResponse headResponse = rawClient.headObject(
                     HeadObjectRequest.builder().bucket(BUCKET_NAME).key(s3Key).build());
             assertNotNull(headResponse);
