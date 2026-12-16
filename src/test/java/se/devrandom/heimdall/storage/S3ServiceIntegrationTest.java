@@ -42,17 +42,14 @@ class S3ServiceIntegrationTest {
 
     private static String prevAccessKey;
     private static String prevSecretKey;
-    private static String prevEndpoint;
 
     @BeforeAll
     static void setUpAll() {
         prevAccessKey = System.getProperty("aws.accessKeyId");
         prevSecretKey = System.getProperty("aws.secretAccessKey");
-        prevEndpoint = System.getProperty("aws.endpointUrl");
 
         System.setProperty("aws.accessKeyId", localstack.getAccessKey());
         System.setProperty("aws.secretAccessKey", localstack.getSecretKey());
-        System.setProperty("aws.endpointUrl", localstack.getEndpoint().toString());
 
         // Create test bucket via raw S3Client pointed at LocalStack
         try (S3Client s3Client = createRawClient()) {
@@ -64,7 +61,6 @@ class S3ServiceIntegrationTest {
     static void tearDownAll() {
         restoreProperty("aws.accessKeyId", prevAccessKey);
         restoreProperty("aws.secretAccessKey", prevSecretKey);
-        restoreProperty("aws.endpointUrl", prevEndpoint);
     }
 
     private static void restoreProperty(String key, String previousValue) {
@@ -92,8 +88,9 @@ class S3ServiceIntegrationTest {
         String csvContent = "Id,Name,IsDeleted\n001000000000001,Acme Corp,false\n";
         Files.writeString(csvFile, csvContent, StandardCharsets.UTF_8);
 
-        // Instantiate S3Service (configured via system properties for endpoint and credentials)
-        S3Service s3Service = new S3Service(BUCKET_NAME, REGION, ORG_ID);
+        // Endpoint comes through Heimdall's own aws.s3.endpoint setting (AWS_S3_ENDPOINT);
+        // credentials come from system properties via the default provider chain
+        S3Service s3Service = new S3Service(BUCKET_NAME, REGION, ORG_ID, localstack.getEndpoint().toString());
 
         // Act: upload CSV via S3Service
         String s3Key = s3Service.uploadCsvToS3(csvFile, "Account", false);

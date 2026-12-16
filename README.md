@@ -257,7 +257,7 @@ SALESFORCE_JWT_KEY_FILE=/path/to/private.key
 |----------|---------|-------------|
 | `SALESFORCE_API_VERSION` | `v61.0` | Salesforce API version |
 | `AWS_S3_REGION` | `eu-north-1` | AWS region |
-| `AWS_S3_ENDPOINT` / `AWS_ENDPOINT_URL_S3` | _(AWS default)_ | Custom S3 endpoint URL for S3-compatible storage (MinIO, GCS, etc.) |
+| `AWS_S3_ENDPOINT` | _(AWS default)_ | Custom S3 endpoint URL for S3-compatible storage (MinIO, GCS, etc.); enables path-style addressing |
 | `POSTGRES_URL` | `jdbc:postgresql://localhost:5432/heimdall` | JDBC URL |
 | `POSTGRES_USERNAME` | `heimdall` | DB username |
 | `HEIMDALL_SKIP_FILES_BELOW_KB` | `0` | Skip small ContentVersion files |
@@ -267,7 +267,7 @@ SALESFORCE_JWT_KEY_FILE=/path/to/private.key
 
 ### S3-Compatible Storage (MinIO, Google Cloud Storage)
 
-Heimdall supports S3-compatible object stores via AWS SDK endpoint overrides (`AWS_S3_ENDPOINT` or `AWS_ENDPOINT_URL_S3`). Previously, this override was silently ignored due to an outdated AWS SDK version, but it is now fully supported.
+Heimdall supports S3-compatible object stores through `AWS_S3_ENDPOINT`. When it is set, Heimdall sends all S3 requests (including presigned download URLs) to that endpoint and uses path-style addressing (`https://endpoint/bucket/key`), which MinIO and GCS expect.
 
 #### MinIO Example
 

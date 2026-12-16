@@ -27,6 +27,8 @@ import software.amazon.awssdk.core.retry.RetryPolicy;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.S3ClientBuilder;
+import software.amazon.awssdk.services.s3.S3Configuration;
 import software.amazon.awssdk.services.s3.model.*;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
@@ -36,6 +38,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -59,12 +62,13 @@ public class S3Service {
     public S3Service(
             @Value("${aws.s3.bucket-name}") String bucketName,
             @Value("${aws.s3.region:eu-north-1}") String region,
-            @Value("${salesforce.org-id}") String orgId) {
+            @Value("${salesforce.org-id}") String orgId,
+            @Value("${aws.s3.endpoint:}") String endpoint) {
         this.bucketName = bucketName;
         this.orgId = orgId;
 
         // Configure S3Client with timeouts to prevent hanging forever on slow/unreliable networks
-        this.s3Client = S3Client.builder()
+        S3ClientBuilder clientBuilder = S3Client.builder()
                 .region(Region.of(region))
                 .credentialsProvider(DefaultCredentialsProvider.create())
                 .overrideConfiguration(ClientOverrideConfiguration.builder()
@@ -73,15 +77,27 @@ public class S3Service {
                         .retryPolicy(RetryPolicy.builder()
                                 .numRetries(2)                          // Retry twice on failure
                                 .build())
-                        .build())
-                .build();
+                        .build());
 
-        this.s3Presigner = S3Presigner.builder()
+        S3Presigner.Builder presignerBuilder = S3Presigner.builder()
                 .region(Region.of(region))
-                .credentialsProvider(DefaultCredentialsProvider.create())
-                .build();
+                .credentialsProvider(DefaultCredentialsProvider.create());
 
-        log.info("S3Service initialized with bucket: {} in region: {} (5min timeout, 2 retries)", bucketName, region);
+        // Custom endpoint for S3-compatible storage (MinIO, GCS, ...). These stores generally
+        // need path-style addressing (bucket in the path, not the hostname).
+        boolean customEndpoint = endpoint != null && !endpoint.isBlank();
+        if (customEndpoint) {
+            URI endpointUri = URI.create(endpoint.trim());
+            clientBuilder.endpointOverride(endpointUri).forcePathStyle(true);
+            presignerBuilder.endpointOverride(endpointUri)
+                    .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(true).build());
+        }
+
+        this.s3Client = clientBuilder.build();
+        this.s3Presigner = presignerBuilder.build();
+
+        log.info("S3Service initialized with bucket: {} in region: {}{} (5min timeout, 2 retries)",
+                bucketName, region, customEndpoint ? " at endpoint " + endpoint.trim() : "");
     }
 
     /**
